@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en-IN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twiggy Genie · Food ordering assistant</title>
+<link rel="icon" href="/static/genie.svg"><link rel="stylesheet" href="/static/tokens.css"><link rel="stylesheet" href="/static/kit.css">
+<script src="/static/app.js" defer></script><script src="/static/workspace.js" defer></script></head>
+<body>
+<header><nav class="row">
+ <a href="/" class="brand"><svg viewBox="0 0 42 42" aria-hidden="true"><path fill="currentColor" d="M2 19h38a19 19 0 0 1-38 0M21 0q1 10 10 11-9 1-10 9-1-8-10-9Q20 10 21 0M34 1q0 5 5 6-5 0-5 5-1-5-5-5 4-1 5-6"/></svg>Twiggy <span>Genie</span></a>
+ <button class="location" data-open="prefs"><i data-icon="pin"></i><span id="city">Bengaluru</span><i data-icon="down"></i></button>
+  <button id="spaces" class="push" aria-label="Workspaces"><span id="spaceName">Workspaces</span><i data-icon="down"></i></button>
+  <button id="orders" aria-label="My orders"><i data-icon="receipt"></i><span class="wide">My orders</span></button>
+ <button class="outline" id="account" aria-label="Account"><i data-icon="person"></i><span id="signin">Sign in</span></button>
+</nav></header>
+<main>
+ <section id="assistant" aria-label="Chat with Genie">
+  <div id="intro">
+   <img src="/static/genie.svg" alt="" width="128" height="102">
+   <h1>What are you <em>craving?</em></h1>
+    <p>Tell me what sounds good, how soon you need it and what you’d like to spend.</p>
+  </div>
+  <div id="conversation" hidden><div class="row"><img src="/static/genie.svg" alt="" width="56"><h2>Genie</h2><button class="push" id="back">Quick picks</button></div><div id="messages" role="log"></div></div>
+  <form id="composer">
+   <textarea rows="2" id="input" aria-label="Message Genie" placeholder="Try “Show me a masala dosa for ₹300 ± ₹50”" required maxlength="900"></textarea>
+   <div class="row"><button type="button" class="soft" data-open="prefs"><i data-icon="tune"></i>Preferences</button>
+    <button type="button" id="browse" class="soft">Browse menu</button>
+    <div class="push row"><button type="button" id="mic" aria-label="Voice input" title="Voice input" hidden><i data-icon="mic"></i></button>
+    <button class="primary" id="send" aria-label="Send message" disabled><i data-icon="arrow"></i></button></div>
+   </div>
+  </form>
+  <p id="notice" role="status">Loading your preferences…</p>
+  <div id="prompts">
+   <div class="row"><h2>Quick picks</h2><button class="text push" id="resume" hidden>Return to chat</button></div>
+   <div class="grid">
+    <button data-ask="Show me something spicy under ₹300"><img src="/static/curry.webp" alt=""><span>Something spicy <i data-icon="go"></i></span><small>Under ₹300</small></button>
+    <button data-ask="Find a South Indian meal in 30 minutes"><img src="/static/dosa.webp" alt=""><span>South Indian <i data-icon="go"></i></span><small>Within 30 min</small></button>
+    <button data-ask="Show me a dessert under ₹200"><img src="/static/sweet.webp" alt=""><span>Sweet treats <i data-icon="go"></i></span><small>Under ₹200</small></button>
+   </div>
+   <div class="row"><button id="timely" class="row"><i data-icon="spark"></i><span></span></button><button class="outline push" data-ask="Choose a mood">Choose a mood</button></div>
+  </div>
+ </section>
+ <aside>
+  <section class="panel" id="tracking" hidden></section>
+  <section class="panel"><div class="row"><i data-icon="bag"></i><h2>Your cart</h2><span id="count" class="push tag">0 items</span></div>
+    <button class="text" id="groupOpen" hidden>Group order</button>
+    <div id="basket"></div>
+   <small id="cartMessage" role="status"></small>
+   <div id="empty"><img src="/static/bag.svg" alt="" width="115"><strong>Your cart is empty</strong><p>Ask Genie for a meal to get started.</p></div>
+  </section>
+  <section class="panel"><div class="row"><h2>Your preferences</h2><button data-open="prefs" class="push text">Edit</button></div>
+   <div id="details"></div>
+  </section>
+  <section class="panel" id="board" hidden></section>
+  <div class="note"><i data-icon="shield"></i>Demo orders only. No charges or deliveries.</div>
+ </aside>
+</main>
+<dialog id="prefs" aria-labelledby="pt"><div class="row"><h2 id="pt">Delivery & preferences</h2><button class="close" aria-label="Close">×</button></div>
+ <form id="profile">
+ <label>City<select name="city"><option>Bengaluru</option><option>Chennai</option><option>Delhi</option><option>Hyderabad</option><option>Mumbai</option><option>Pune</option></select></label>
+ <label>Delivery address<input name="address" required maxlength="180"></label>
+ <details><summary>Map coordinates for ETA (defaults to city centre)</summary><div class="row"><label>Latitude<input name="lat" type="number" step="any" min="-90" max="90"></label><label>Longitude<input name="lng" type="number" step="any" min="-180" max="180"></label></div></details>
+ <div class="row"><label>Diet<select name="diet"><option value="veg">Vegetarian</option><option value="nonveg">Non-veg</option><option value="jain">Jain</option><option value="eggetarian">Eggetarian</option></select></label>
+ <label>Budget (₹)<input type="number" name="budget" min="1" max="100000" required></label></div>
+ <fieldset><legend>Allergens to avoid</legend><div id="allergens"></div></fieldset>
+ <small>Based on menu labels only. Saving resets any pending confirmation.</small><p role="alert"></p><button class="primary">Save preferences</button></form></dialog>
+<dialog id="auth" aria-labelledby="at"><div class="row"><h2 id="at">Sign in</h2><button class="close" aria-label="Close">×</button></div>
+ <form id="credentials"><label>Email<input type="email" name="email" autocomplete="email" required></label><label>Password<input type="password" name="password" required minlength="8" maxlength="128" placeholder="At least 8 characters"></label>
+ <small>Signing in opens your account’s cart. Guest items stay separate.</small><p role="alert"></p><button class="primary" id="login">Sign in</button><button type="button" class="text" id="switch">Create an account</button></form>
+ <button id="logout" class="outline" hidden>Sign out</button></dialog>
+<dialog id="past" aria-labelledby="ot"><div class="row"><h2 id="ot">My orders</h2><button class="close" aria-label="Close">×</button></div><button id="favourites" class="text">Show my favourites</button><div id="history"></div></dialog>
+<dialog id="group" aria-labelledby="groupTitle">
+  <div class="row"><h2 id="groupTitle">Group order</h2><button class="close" aria-label="Close">×</button></div>
+  <div id="groupBody"></div><p id="groupError" role="alert"></p>
+</dialog>
+<dialog id="teams" aria-labelledby="teamTitle">
+ <div class="row"><h2 id="teamTitle">Workspaces</h2><button class="close" aria-label="Close">×</button></div>
+ <p>Switch between personal and group menus. Each person has a private cart and order history.</p>
+ <div id="spaceList"></div>
+ <div id="management"></div>
+ <form id="newSpace" class="inline"><label>New workspace<input required maxlength="42" name="name" placeholder="Office lunch"></label><button class="primary">Create</button></form>
+ <form id="joinSpace" class="inline"><label>One-use invite code<input name="code" required maxlength="100"></label><button class="outline">Join</button></form>
+ <small>Joining shares your account email with the workspace owner.</small><p id="teamError" role="alert"></p>
+</dialog>
+<dialog id="catalog" aria-labelledby="menuTitle">
+ <div class="row"><h2 id="menuTitle">Browse menu</h2><button class="close" aria-label="Close">×</button></div>
+ <form id="searchForm">
+   <input id="query" aria-label="Search dishes or restaurants" type="search" placeholder="Search dishes or restaurants" maxlength="80">
+   <div class="row"><label>Max price (₹)<input id="priceLimit" type="number" min="1" max="100000" placeholder="Any price"></label><label>Arrives within<select id="etaLimit"><option value="">Any time</option><option value="20">20 min</option><option value="30">30 min</option><option value="45">45 min</option></select></label></div>
+  <div class="row"><label>Cuisine<select id="cuisine"><option value="">All cuisines</option><option>South Indian</option><option>North Indian</option><option>Healthy</option><option>Street Food</option><option>Chinese</option><option>Biryani</option><option>Seafood</option><option>Desserts</option></select></label>
+  <label>Sort by<select id="sort"><option value="rating">Top rated</option><option value="price">Lowest price</option><option value="eta">Fastest</option></select></label><button class="outline">Search</button></div>
+ </form>
+ <div class="row"><button id="allKitchens" class="text" hidden>All restaurants</button><small id="menuInfo" role="status"></small></div>
+ <div id="listings"></div>
+ <div class="row"><button id="prev">Previous</button><span id="page"></span><button id="next">Next</button></div>
+ <div class="row footer"><button id="resetSelection" class="text">Reset</button><button id="addSelection" class="primary push" disabled>Add to cart</button></div>
+ <p id="menuError" role="alert"></p>
+</dialog>
+</body></html>

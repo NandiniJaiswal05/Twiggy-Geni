@@ -1,0 +1,2 @@
+@font-face{font-family:DM;src:url(dm.ttf);font-weight:100 1000;font-display:swap}
+:root{color-scheme:light;--bg:#fcf9f4;--paper:#fff;--line:#e7dfd6;--ink:#30251f;--muted:#736862;--orange:#ca400b;--warm:#fff0e5;--green:#287043;--leaf:#e8f4eb;--veil:#29140862;--shadow:0 6px 24px #4e29100a;--lift:0 8px 26px #542c1214;--radius:20px;--control:8px;--gap:16px;--step:8px;--small:14px;--base:16px;--title:21px;--display:clamp(34px,4vw,55px);--speed:.16s;--height:44px;--icon:20px;--stroke:1.9;--sticky:2}

@@ -1,0 +1,35 @@
+# Competition service. Substitute the approved project and image digest. IAM is separate.
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: twiggy-genie
+  namespace: "${PROJECT_NUMBER}"
+  labels:
+    cloud.googleapis.com/location: asia-south1
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/minScale: '0'
+        autoscaling.knative.dev/maxScale: '1'
+    spec:
+      serviceAccountName: twiggy-runtime@${PROJECT_ID}.iam.gserviceaccount.com
+      containerConcurrency: 24
+      timeoutSeconds: 300
+      containers:
+        - image: asia-south1-docker.pkg.dev/${PROJECT_ID}/twiggy/genie@sha256:${IMAGE_SHA256}
+          ports:
+            - containerPort: 8080
+          resources:
+            limits: {cpu: '1', memory: 1Gi}
+          env:
+            - {name: PUBLIC_ORIGIN, value: 'https://twiggy-genie-${PROJECT_NUMBER}.asia-south1.run.app'}
+            - {name: TWIGGY_HTTP_LOGS, value: '1'}
+            - {name: TWIGGY_FIRESTORE_PROJECT, value: '${PROJECT_ID}'}
+            - {name: TWIGGY_FIRESTORE_DATABASE, value: 'twiggy-genie'}
+            - {name: STEP_SECONDS, value: '20'}
+          startupProbe:
+            httpGet: {path: /health, port: 8080}
+            periodSeconds: 5
+            failureThreshold: 24
+            timeoutSeconds: 3

@@ -1,0 +1,158 @@
+"""Optional Playwright test against a running local instance. Isolated headless context."""
+
+import re
+import sys
+from pathlib import Path
+
+from playwright.sync_api import expect, sync_playwright
+
+base = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8090"
+Path("checks").mkdir(exist_ok=True)
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(channel="chrome", headless=True)
+    page = browser.new_page(
+        viewport={"width": 1366, "height": 900}, color_scheme="light"
+    )
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(base)
+    expect(page.locator("#send")).to_be_enabled()
+    page.screenshot(path="checks/home.png", full_page=True)
+
+    def message(text):
+        page.locator("#input").fill(text)
+        page.locator("#send").click()
+        expect(page.locator("#send")).to_be_enabled()
+
+    last = page.locator(".answer").last
+    page.get_by_role("button", name="Choose a mood").click()
+    expect(last.get_by_role("button", name="Comfort food")).to_be_visible()
+    page.get_by_text("Preferences", exact=True).click()
+    page.locator("[name=city]").select_option("Pune")
+    page.locator("[name=budget]").fill("1000")
+    page.get_by_text("Save preferences").click()
+    expect(page.locator("#prefs")).to_be_hidden()
+    message("its rainy what i should order")
+    expect(last).to_contain_text("rainy day in Pune")
+    expect(last.locator(".dish").first).to_contain_text(
+        re.compile("Vada Pav|Pav Bhaji|Medu Vada")
+    )
+    expect(page.locator("#empty")).to_be_visible()
+    page.screenshot(path="checks/pune-rain.png")
+    message("I want to eat something healthy what i can eat now")
+    expect(last.locator(".dish").first).to_contain_text("Rava Upma")
+    expect(last).to_contain_text("Idli Sambar")
+    expect(page.locator("#empty")).to_be_visible()
+    page.screenshot(path="checks/pune-mood.png")
+    last.get_by_role("button", name="Change mood").click()
+    expect(last.get_by_role("button", name="Comfort food")).to_be_visible()
+    page.get_by_text("Preferences", exact=True).click()
+    page.locator("[name=city]").select_option("Bengaluru")
+    page.locator("[name=budget]").fill("500")
+    page.get_by_text("Save preferences").click()
+    expect(page.locator("#prefs")).to_be_hidden()
+    message("I am feeling happy want to treat myself what i should order")
+    expect(last).to_contain_text("celebration")
+    expect(last.locator(".dish")).to_have_count(3)
+    page.screenshot(path="checks/celebration.png")
+    message("Show me paneer under ₹300")
+    name = (
+        last.locator(".dish span").nth(1).inner_text().splitlines()[0].split(". ", 1)[1]
+    )
+    message("can we add dairy restrictions in the second")
+    expect(last).to_contain_text(name)
+    expect(last).to_contain_text("lists dairy")
+    expect(last.get_by_role("button", name="Add that one")).to_have_count(0)
+    expect(last.locator(".dish").first).to_be_visible()
+    for dish in last.locator(".dish").all():
+        expect(dish).not_to_contain_text("dairy")
+    expect(page.locator("#empty")).to_be_visible()
+    page.screenshot(path="checks/restriction.png")
+    message("Start over")
+    message("show me spicy dishes")
+    expect(last).to_contain_text("Spicy")
+    message("plus few desserts")
+    expect(last.locator(".dish")).to_have_count(3)
+    expect(last).not_to_contain_text("Spicy")
+    for dish in last.locator(".dish").all():
+        expect(dish).to_contain_text(
+            re.compile("Rasmalai|Gulab Jamun|Fruit Custard|Peanut Chikki")
+        )
+    expect(page.locator("#empty")).to_be_visible()
+    page.screenshot(path="checks/dessert-followup.png")
+    message("Start over")
+    message("Order a dosa under ₹300")
+    expect(page.locator("#basket")).to_contain_text("Up to ₹299")
+    message("Add another dosa")
+    expect(page.locator("#count")).to_contain_text("1 item")
+    message("Clear cart")
+    message("Order spicy paneer")
+    message("I am allergic to dairy")
+    expect(last).to_contain_text("Checkout is paused")
+    expect(page.locator("#basket")).to_contain_text("lists dairy")
+    expect(page.locator("#basket").get_by_text("Review in chat")).to_have_count(0)
+    page.screenshot(path="checks/cart-warning.png")
+    message("Clear cart")
+    message("show me beverages")
+    expect(last).to_contain_text("no beverages")
+    message("Start over")
+    message("Show me dinner options")
+    message("I want some Indian")
+    expect(last.get_by_role("button", name="South Indian", exact=True)).to_be_visible()
+    page.screenshot(path="checks/indian.png")
+    last.get_by_role("button", name="South Indian", exact=True).click()
+    expect(page.locator("#send")).to_be_enabled()
+    message("under ₹300")
+    expect(last.locator(".dish").nth(1)).to_contain_text("2.")
+    message("Is the second one spicy?")
+    expect(last).to_contain_text("/5")
+    expect(page.locator("#empty")).to_be_visible()
+    last.get_by_role("button", name="Add that one").click()
+    expect(page.locator("#send")).to_be_enabled()
+    expect(last).to_contain_text("Place this order?")
+    expect(last.locator(".expiry")).to_contain_text("Review valid")
+    message("Does it contain peanuts?")
+    message("yes")
+    expect(last).to_contain_text("no active preview")
+    expect(page.locator("#count")).to_contain_text("1 item")
+    message("Clear cart")
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.screenshot(path="checks/phone.png", full_page=True)
+    assert page.locator("body").bounding_box()["width"] <= 390
+    page.get_by_text("Preferences", exact=True).click()
+    page.locator("[name=budget]").fill("1200")
+    page.get_by_text("Save preferences").click()
+    expect(page.locator("#prefs")).to_be_hidden()
+    message("one dosa and one gulab jamun")
+    expect(last.locator(".delivery")).to_have_count(2)
+    page.screenshot(path="checks/split-review.png")
+    message("Clear cart")
+    page.locator("#input").fill("show masla dsoa 300 +/- 50")
+    page.locator("#send").click()
+    expect(page.locator(".correction").last).to_contain_text("dosa")
+    expect(page.locator(".range").last).to_contain_text("₹250–₹350")
+    expect(page.locator("#send")).to_be_enabled()
+    page.get_by_text("−₹50", exact=True).last.click()
+    expect(page.locator(".range").last).to_contain_text("₹300")
+    expect(page.locator("#empty")).to_be_visible()
+    expect(page.locator("#send")).to_be_enabled()
+    page.screenshot(path="checks/refinement.png")
+    page.set_viewport_size({"width": 1366, "height": 900})
+    for msg, qty in [
+        ("order spicy paneer", 1),
+        ("make it two", 2),
+        ("swap the paneer for something less spicy", 2),
+    ]:
+        page.locator("#input").fill(msg)
+        page.locator("#send").click()
+        expect(page.locator("#send")).to_be_enabled()
+        expect(page.locator("#count")).to_contain_text(str(qty))
+        expect(page.locator(".answer").last).to_contain_text("Place this order?")
+    page.screenshot(path="checks/chat.png")
+    page.get_by_text("Yes, place order").last.click()
+    expect(page.locator(".answer").last).to_contain_text("placed!")
+    expect(page.locator("#empty")).to_be_visible()
+    expect(page.locator("#messages")).to_contain_text("ACCEPTED", timeout=29000)
+    assert not errors, errors
+    browser.close()
+    print("Browser: preferences, multi-turn changes, checkout, SSE accepted.")

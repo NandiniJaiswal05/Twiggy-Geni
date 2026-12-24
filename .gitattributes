@@ -1,0 +1,6 @@
+* text=auto eol=lf
+data/twiggy_genie_v1/** -text
+model/encoder.onnx binary
+model/tokenizer.json -text
+*.webp binary
+*.ttf binary

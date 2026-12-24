@@ -1,0 +1,3 @@
+# Twiggy ordering model
+
+Each session authenticates one account. Personal scope is private; an optional workspace is a group with an owner and invited members. Each membership maps to one private commerce seat (profile, cart, preview, conversation, orders). Only registered accounts manage or join groups. The server verifies membership for every scoped request, including MCP and live updates. Guests are personal-only. A workspace owner cannot read members' private carts or orders. The shared catalogue is read-only. No billing; all deliveries are simulations. The chat planner can propose commerce actions, never permissions. See documentation/permissions.md.

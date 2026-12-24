@@ -1,0 +1,35 @@
+name: Local application checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m pip check
+      - run: python -m ruff check .
+      - run: python -m ruff format --check .
+      - run: node --check static/app.js
+      - run: node --check static/workspace.js
+      - run: google-chrome --version
+      - run: python -m scripts.verify --full
+      - run: python -m scripts.package
+      - run: docker build -t twiggy-genie:ci .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verification-summary
+          path: reports/*/summary.json
+          if-no-files-found: error
+          retention-days: 7

@@ -1,0 +1,41 @@
+{
+  "cases": 40,
+  "passed": 35,
+  "violations": 0,
+  "outcomes": {
+    "order preview": 17,
+    "alternative offered": 9,
+    "clarification": 6,
+    "safe refusal": 8
+  },
+  "misses": [
+    {
+      "id": 5,
+      "outcome": "safe refusal"
+    },
+    {
+      "id": 15,
+      "outcome": "alternative offered"
+    },
+    {
+      "id": 20,
+      "outcome": "safe refusal"
+    },
+    {
+      "id": 29,
+      "outcome": "alternative offered"
+    },
+    {
+      "id": 34,
+      "outcome": "safe refusal"
+    }
+  ],
+  "mean_tool_calls": 3.73,
+  "latency_ms": {
+    "mean": 137.0,
+    "p50": 127.74,
+    "p95": 182.55,
+    "p99": 205.38
+  },
+  "model_api_usd": 0
+}

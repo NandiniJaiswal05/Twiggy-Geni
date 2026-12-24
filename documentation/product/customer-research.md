@@ -1,0 +1,24 @@
+# Customer research: from a vague craving to an informed choice
+
+This is desk research and local scenario testing. No interviews, production traffic or conversion experiments were conducted. The official sample requests mainly exercise safety and checkout. They do not measure whether someone can recover from a misspelling or understand an adjusted price.
+
+## Findings and design decisions
+
+1. **Indian food names have multiple spellings.** [Swiggy Engineering on dish search](https://bytes.swiggy.com/using-deep-learning-for-ranking-in-dish-search-4df2772dddce) describes variants such as biryani, briyani and biriyani, and separates candidate retrieval from ranking. [Swiggy's semantic search research](https://bytes.swiggy.com/paper-on-semantic-embeddings-for-better-query-understanding-accepted-to-the-nlpir20-conference-298f775baf1a) also notes limitations of general embeddings for uncommon names. Genie uses both catalogue spelling distance and a sentence encoder. A nearby spelling alone should not decide a purchase. The chat exposes corrections and shows selectable matches for a corrected single dish.
+2. **Typing is a decision point.** [Baymard's misspelling study](https://baymard.com/research-articles/offer-autocomplete-suggestions-for-misspellings) describes how people revise or abandon a search when suggestions disappear. The menu now searches while the customer types, shows corrections and keeps the selected quantities when switching searches. Check with `masla dsoa` on a phone.
+3. **Approximate budgets and hard caps serve different needs.** [Baymard on feature searches](https://baymard.com/research-articles/ecommerce-search-query-types) discusses ranges for price-focused queries and making applied filters visible. Genie shows the interpreted range and the saved budget together. `Around` uses a product assumption of ±10%; `under` stays strict. If a person asks for ₹300 ± ₹50 but has a ₹280 profile budget, ₹280 remains the ceiling. `+₹50` revises a search, not the profile or a purchase.
+4. **No match should be recoverable.** [Baymard's no-results research](https://baymard.com/research-articles/no-results-page) recommends actionable alternatives instead of generic spelling advice. In Bengaluru, try `show dosa under 250`. The app can show the lowest compatible total and offer a price adjustment. Unavailable dishes can lead to labelled alternatives. The menu lets customers clear search filters while keeping dietary restrictions.
+5. **Someone might describe a need rather than name a dish.** [Swiggy's neural search examples](https://blog.swiggy.com/news/swiggys-generative-ai-journey-a-peek-into-the-future/) include post-workout requests. [Research on hyperlocal retrieval](https://doi.org/10.1145/3632410.3632428) highlights the importance of supply in each location. Genie uses local semantic matching for needs like a snack, comfort food or a post-workout meal. It ranks eligible items, with no claims about calories or nutrition absent from the source data.
+
+## What we found locally
+
+- An early correction changed `nice` to `rice`. Common conversational words now have protection. A test covers vague requests separately from known dishes.
+- A first ranking pass padded post-workout results with desserts. The revised pool limits this intent to relevant catalogue families. Returning fewer choices is preferable to filling all three slots with unrelated items.
+- A customer looking for `two dosas under ₹300 each` needs a different calculation from `two dosas under ₹300`. The former uses the quantity to calculate a total; the latter is a combined ceiling. The cart still has an independent limit.
+- A group organiser needs to know which deliveries can be cancelled separately. The preview counts kitchens; the live panel shows each order and its status. An unqualified cancellation does not choose an order on the user's behalf.
+
+## What to validate with customers next
+
+Recruit people who order in English and mixed Hindi-English, including mobile users, people with dietary restrictions and group organisers. Ask them to order without suggested wording, revise a budget, correct a mistaken interpretation and cancel one of two deliveries. Observe where they stop to reread. Record whether they can name the final total, number of deliveries and items before confirming. Avoid collecting addresses or allergy details in session notes.
+
+Prioritize by harm: first investigate any mistaken consent or exclusion, then unintended cart edits, then missed matches. Track correction acceptance, empty-search recovery within two turns, time to first suitable result, and checkout reversals. The 40-case benchmark is not evidence of improvements in these customer metrics. For broader language coverage, build a consented, held-out set of regional spellings and code-switched queries before choosing a multilingual encoder. Keep rejection and consent checks independent of model changes.

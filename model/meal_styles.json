@@ -1,0 +1,23 @@
+{
+  "fresh": ["idli sambar", "rava upma", "lemon rice", "quinoa salad", "paneer tikka salad", "sprouts chaat", "millet khichdi", "grilled chicken bowl"],
+  "comfort": ["dal makhani", "millet khichdi", "jeera rice", "lemon rice", "aloo paratha", "idli sambar", "rava upma", "veg thali"],
+  "rainy": {
+    "vada pav": "a crisp vada tucked into soft pav",
+    "pav bhaji": "soft pav to scoop up the warming bhaji",
+    "medu vada": "a savoury fritter with crisp edges and a fluffy centre",
+    "chicken kathi roll": "a hearty wrap for a quick bite indoors",
+    "idli sambar": "soft idlis to soak up the warming sambar",
+    "masala dosa": "a crisp dosa with a comforting filling",
+    "mysore masala dosa": "a crisp, savoury dosa for a more filling bite",
+    "aloo paratha": "a hearty stuffed flatbread for a cosy meal",
+    "millet khichdi": "a soft, comforting bowl for a wet evening",
+    "chole bhature": "a hearty combination of fluffy bhature and rich chole",
+    "chettinad chicken": "a rich, aromatic choice for a warming meal"
+  },
+  "sweet": ["gulab jamun", "chocolate brownie", "rasmalai", "peanut chikki", "fruit custard"],
+  "snack": ["bhel puri", "pani puri", "vada pav", "pav bhaji", "medu vada", "dabeli", "sprouts chaat", "chicken kathi roll"],
+  "filling": ["veg thali", "veg dum biryani", "paneer biryani", "mutton biryani", "egg biryani", "hyderabadi chicken biryani", "chole bhature", "grilled chicken bowl", "aloo paratha", "masala dosa", "mysore masala dosa", "dal makhani", "millet khichdi", "pav bhaji"],
+  "breakfast": ["idli sambar", "rava upma", "masala dosa", "mysore masala dosa", "medu vada", "aloo paratha", "sprouts chaat"],
+  "treat": ["veg dum biryani", "paneer biryani", "hyderabadi chicken biryani", "paneer butter masala", "chole bhature", "butter chicken", "mysore masala dosa", "chocolate brownie", "rasmalai", "gulab jamun"],
+  "bold": ["schezwan fried rice", "chilli paneer", "kadai paneer", "mysore masala dosa", "pani puri", "chettinad chicken", "kung pao chicken", "sprouts chaat", "dabeli", "prawn curry", "paneer biryani"]
+}
