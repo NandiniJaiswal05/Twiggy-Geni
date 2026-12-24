@@ -27,8 +27,8 @@ Run from the root using the [development setup](../CONTRIBUTING.md). `tests/unit
 ## Proposed checks
 
 - Integration: recheck expiry and revoked memberships across long-lived SSE reconnections.
-- Manual: real mobile microphone, public HTTPS and persistence across hosted instance replacement.
+- Manual: real mobile microphone and a second physical device for group orders.
 
 ## Gaps
 
-The CI workflow has not run on a hosted runner. Local results do not establish public availability. Hidden grading cases, large-scale traffic and accuracy of real-world allergen labels are unverified.
+See [GitHub Actions](https://github.com/NandiniJaiswal05/Twiggy-Geni/actions/workflows/quality.yml) for the verification status of each push. Hidden grading cases, large-scale traffic and accuracy of real-world allergen labels are unverified.

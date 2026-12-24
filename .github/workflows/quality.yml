@@ -7,14 +7,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 18
     steps:
-      - uses: actions/checkout@v4
+      # Use a checkout release that detects GitHub's SHA-256 object format.
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7.1.0
         with:
           python-version: '3.11'
           cache: pip
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: '22'
       - run: python -m pip install -r requirements-dev.txt
@@ -27,7 +28,7 @@ jobs:
       - run: python -m scripts.verify --full
       - run: python -m scripts.package
       - run: docker build -t twiggy-genie:ci .
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7.0.2
         with:
           name: verification-summary
           path: reports/*/summary.json
