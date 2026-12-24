@@ -2,9 +2,11 @@
 
 ## Three-line project description
 
-Twiggy Genie lets people search, edit a cart and track simulated food orders through web chat or an MCP assistant.  
-FastAPI, SQLite and eight typed MCP tools enforce diet, allergens, spending limits and expiring order confirmations.  
+```text
+Twiggy Genie lets people search, edit a cart and track simulated food orders through web chat or an MCP assistant.
+FastAPI, SQLite and eight typed MCP tools enforce diet, allergens, spending limits and expiring order confirmations.
 Next steps are broader language understanding and better alternatives when a city has no matching dish.
+```
 
 ## A 20-minute demo
 

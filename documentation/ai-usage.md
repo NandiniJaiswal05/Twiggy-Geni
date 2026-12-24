@@ -1,5 +1,7 @@
 # AI usage log and assets
 
+For GitHub publication, the assistant prepared the 4.1.1 source import, checked the file list against the tested package, selected screenshots from synthetic browser sessions and expanded the README. The Git history starts with this version; the earlier work below took place before the repository was initialized.
+
 For 4.1.1 the assistant implemented Firestore persistence, prepared a restricted service identity, deployed the approved Cloud Run demo, tested the public ordering and MCP endpoints, and verified saved state across revisions. It corrected the initial group-order button visibility during account loading.
 
 For 4.1.0 the assistant reorganized Python modules and tests, added JSON measurements and opt-in request logs, and prepared local-only container and cloud templates. The owner selected local preparation; there was no cloud deployment.

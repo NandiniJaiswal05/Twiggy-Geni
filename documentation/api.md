@@ -2,10 +2,10 @@
 
 ## Connect an MCP client
 
-Get a fresh test user (PowerShell):
+Get a fresh guest session (PowerShell). Use the same base URL for all calls in a session. To run locally instead, set `$base` to `http://127.0.0.1:8090`.
 
 ```powershell
-$base = 'http://127.0.0.1:8090'
+$base = 'https://twiggy-genie-694372807258.asia-south1.run.app'
 $profile = '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
 $session = Invoke-RestMethod -Method Post -Uri "$base/api/eval/token" -ContentType 'application/json' -Body $profile
 $auth = @{Authorization = "Bearer $($session.token)"}
@@ -14,7 +14,7 @@ Invoke-RestMethod -Uri "$base/api/state" -Headers $auth
 
 `POST /api/eval/token` returns `{"token":"..."}`. Diet: `veg`, `jain`, `eggetarian` or `nonveg`. Allergen labels: `peanut`, `tree_nut`, `shellfish`, `dairy`, `egg`, `gluten`, `soy`. Use `POST /api/login` with `{email,password}` to share a registered web account's cart with a client. Never publish the token.
 
-In MCP Inspector choose **Streamable HTTP**, URL `http://127.0.0.1:8090/mcp`, authentication header `Authorization: Bearer <token>` and connect. Replace the base with the HTTPS deployment URL when hosted. Run `tools/list` for the full input/output schemas. `tests/e2e/check_mcp.py` is an executable client using the official Python SDK.
+In MCP Inspector choose **Streamable HTTP**, URL `https://twiggy-genie-694372807258.asia-south1.run.app/mcp`, authentication header `Authorization: Bearer <token>` and connect. Use the guest bearer from `$session.token` privately. Run `tools/list` for the full input/output schemas. `tests/e2e/check_mcp.py` is an executable client using the official Python SDK.
 
 | Tool | Example arguments / behavior |
 |---|---|
