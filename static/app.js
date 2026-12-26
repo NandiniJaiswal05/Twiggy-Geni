@@ -96,6 +96,19 @@ function mergeOrders(incoming){
 function showDelivery(order){
  const body=$('deliveryBody');body.replaceChildren();
  add(body,'small','#'+order.order_id+' · '+statusLabel(order.status));
+ const progress=Math.max(0,trackingSteps.indexOf(order.status))/(trackingSteps.length-1);
+ const map=add(body,'div','','delivery-map');
+ map.setAttribute('role','img');
+ map.setAttribute('aria-label','Simulated live map from the restaurant to your delivery address');
+ map.innerHTML='<svg viewBox="0 0 320 150" aria-hidden="true"><path class="map-road" d="M-10 118 C48 100 56 34 121 54 S190 133 250 83 300 30 330 41"></path><path class="map-route" d="M15 110 C62 96 65 43 121 54 S190 122 246 82 293 39 315 42"></path><path class="map-road faint" d="M36 0 82 150M202 0 155 150M273 0 208 150"></path></svg>';
+ const marker=add(map,'span','','delivery-marker');
+ marker.style.left=`calc(8% + ${Math.round(progress*82)}%)`;
+ marker.style.top=`${Math.round(70 - progress*35)}%`;
+ add(map,'span','Restaurant','map-label map-restaurant');
+ add(map,'span','You','map-label map-destination');
+ const mapMeta=add(body,'div','','delivery-map-meta');
+ add(mapMeta,'strong',order.status==='DELIVERED'?'Delivered':order.status==='OUT_FOR_DELIVERY'?'Arriving now':'Live simulated map');
+ add(mapMeta,'small',`${order.items?.[0]?.restaurant||'Restaurant'} → ${state.profile.address}, ${state.profile.city}`);
  const timeline=add(body,'div','','delivery-timeline');
  const current=trackingSteps.indexOf(order.status);
  for(const [index,step] of trackingSteps.entries()){
@@ -478,5 +491,8 @@ document.querySelectorAll('[data-nav]').forEach(item=>item.onclick=()=>{
  if(action==='account'){mode(false);$('auth').showModal()}
  if(action==='preferences'){$('[data-open="prefs"]').click()}
  if(action==='workspaces')$('spaces').click();
+ if(action==='order-together'){
+  if(scope)showWorkspaceOrder();else $('spaces').click();
+ }
  if(action==='help')$('help').showModal();
 });

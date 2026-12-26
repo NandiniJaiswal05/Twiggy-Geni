@@ -290,6 +290,34 @@ class Flows(RequestSafety, Dialogues, unittest.TestCase):
         )
         self.assertEqual(self.client.get("/api/state", headers=member).status_code, 404)
 
+    def test_workspace_common_order_and_split_bill(self):
+        a, b = self.session("workspace-owner"), self.session("workspace-member")
+        wid = self.post(a, "workspaces", name="Dinner")["id"]
+        owner = {**a, "X-Workspace": wid}
+        member = {**b, "X-Workspace": wid}
+        invite = self.post(owner, "workspaces/invite")["code"]
+        self.post(b, "workspaces/join", code=invite)
+        self.post(owner, "tools/add_to_cart", dish_id="D0001")
+        self.post(member, "tools/add_to_cart", dish_id="D0005")
+        self.post(owner, "workspaces/share", dish_id="D0001")
+        self.post(member, "workspaces/share", dish_id="D0005")
+
+        shared = self.state(owner)["workspace"]["basket"]
+        self.assertEqual(len(shared["items"]), 2)
+        self.assertEqual(
+            shared["total"], sum(item["subtotal"] for item in shared["items"])
+        )
+        self.assertEqual(len([m for m in shared["members"] if m["subtotal"]]), 2)
+        self.assertEqual(
+            self.client.post(
+                "/api/workspaces/order", headers=member, json={}
+            ).status_code,
+            403,
+        )
+        imported = self.post(owner, "workspaces/order")
+        self.assertEqual(imported["basket"]["total"], shared["total"])
+        self.assertEqual(imported["cart"]["total"], shared["total"])
+
     def test_split(self):
         result = self.say(
             self.a, "order 2 masala dosas and one kadai paneer under 1500"

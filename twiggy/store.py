@@ -131,6 +131,11 @@ def init():
           digest BLOB PRIMARY KEY,wid TEXT NOT NULL REFERENCES workspaces,expires REAL NOT NULL);
         CREATE TABLE IF NOT EXISTS shared(
           wid TEXT REFERENCES workspaces,dish TEXT, PRIMARY KEY(wid,dish));
+        CREATE TABLE IF NOT EXISTS workspace_items(
+          wid TEXT REFERENCES workspaces,member INTEGER REFERENCES users,
+          dish TEXT,quantity INTEGER NOT NULL CHECK(quantity BETWEEN 1 AND 99),
+          PRIMARY KEY(wid,member,dish));
+        CREATE INDEX IF NOT EXISTS workspace_items_by_space ON workspace_items(wid);
         CREATE TABLE IF NOT EXISTS group_drafts(
           digest BLOB PRIMARY KEY, host INTEGER NOT NULL UNIQUE REFERENCES users,
           expires REAL NOT NULL, version INTEGER NOT NULL DEFAULT 0);

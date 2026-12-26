@@ -2,7 +2,7 @@
 
 ## Existing checks
 
-Cloud Run 4.2.0 passed HTTPS guest access, all eight MCP operations, checkout, SSE status, workspace isolation, shared baskets, delivery details and the navigation drawer. See [the hosting record](operations/cloud-run.md) and [storage verification](decisions/001-storage.md).
+Cloud Run 4.3.0 passed HTTPS guest access, all eight MCP operations, checkout, SSE status, workspace isolation, shared baskets, split estimates, delivery details, the simulated map and the navigation drawer. See [the hosting record](operations/cloud-run.md) and [storage verification](decisions/001-storage.md).
 
 The delivery browser check covers the navigation drawer at desktop and mobile widths, help content, live timeline, synthetic partner details, persisted instructions and in-app messages.
 

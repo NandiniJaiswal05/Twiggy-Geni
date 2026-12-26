@@ -1,10 +1,10 @@
 # Twiggy Genie · Cloud Run operations
 
-**Live competition demo, v4.2.0 verified 26 December 2026 IST.** [Open the service](https://twiggy-genie-694372807258.asia-south1.run.app) · [Health](https://twiggy-genie-694372807258.asia-south1.run.app/health) · [Storage design](../decisions/001-storage.md).
+**Live competition demo, v4.3.0 verified 26 December 2026 IST.** [Open the service](https://twiggy-genie-694372807258.asia-south1.run.app) · [Health](https://twiggy-genie-694372807258.asia-south1.run.app/health) · [Storage design](../decisions/001-storage.md).
 
 The operator approved using the already-billed project after Google declined new project creation due to quota. The `twiggy-genie` service, named Firestore database, `twiggy` image repository, private build-source bucket and identities are dedicated to this demo. All five pre-existing services had the same ready revisions before and after deployment.
 
-Service revision `twiggy-genie-delivery-420b` takes 100% of traffic. Build `b6efe088-e3c8-42e5-a47a-0ef35059e3d4`, image digest `sha256:d0025f985e33814905fe19cf33773b2f9c3f280f05b02f37f7167d19be06b7d4`. Cloud Run and Firestore region: `asia-south1` (Mumbai).
+Service revision `twiggy-genie-workspace-430` takes 100% of traffic. Build `802fa347-9b38-4e2d-8421-33326d89ce31`, image digest `sha256:452cec49b87e73f14e300ca1df41fb2f66cb4e89d0d7d02e4662c8b0a19818e1`. Cloud Run and Firestore region: `asia-south1` (Mumbai).
 
 ## Verify offline
 

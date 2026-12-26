@@ -6,7 +6,7 @@
 <script src="/static/app.js" defer></script><script src="/static/workspace.js" defer></script></head>
 <body>
 <header><nav class="row">
-  <button id="menu" class="soft menu-button" aria-label="Open navigation"><i data-icon="menu"></i></button>
+  <button id="menu" class="soft menu-button" aria-label="Open navigation"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
   <a href="/" class="brand"><svg viewBox="0 0 42 42" aria-hidden="true"><path fill="currentColor" d="M2 19h38a19 19 0 0 1-38 0M21 0q1 10 10 11-9 1-10 9-1-8-10-9Q20 10 21 0M34 1q0 5 5 6-5 0-5 5-1-5-5-5 4-1 5-6"/></svg>Twiggy <span>Genie</span></a>
  <button class="location" data-open="prefs"><i data-icon="pin"></i><span id="city">Bengaluru</span><i data-icon="down"></i></button>
   <button id="spaces" class="push" aria-label="Workspaces"><span id="spaceName">Workspaces</span><i data-icon="down"></i></button>
@@ -17,11 +17,12 @@
   <div class="row"><h2>Navigate</h2><button id="sidebarClose" class="close" aria-label="Close navigation">×</button></div>
   <nav class="sidebar-links">
    <button data-nav="home"><i data-icon="spark"></i>Chat with Genie</button>
-   <button data-nav="tracking"><i data-icon="pin"></i>Live tracking</button>
+   <button data-nav="tracking"><i data-icon="pin"></i>Deliveries & live map</button>
    <button data-nav="orders"><i data-icon="receipt"></i>Order history</button>
    <button data-nav="account"><i data-icon="person"></i>Account details</button>
    <button data-nav="preferences"><i data-icon="tune"></i>Delivery preferences</button>
    <button data-nav="workspaces"><i data-icon="people"></i>Workspaces</button>
+   <button data-nav="order-together"><i data-icon="wallet"></i>Order together & split bill</button>
    <button data-nav="help"><i data-icon="help"></i>Help & contact</button>
   </nav>
   <small class="sidebar-note">Demo orders only. No charges or deliveries.</small>
@@ -83,6 +84,7 @@
  <button id="logout" class="outline" hidden>Sign out</button></dialog>
  <dialog id="past" aria-labelledby="ot"><div class="row"><h2 id="ot">My orders</h2><button class="close" aria-label="Close">×</button></div><button id="favourites" class="text">Show my favourites</button><div id="history"></div></dialog>
  <dialog id="delivery" aria-labelledby="deliveryTitle"><div class="row"><h2 id="deliveryTitle">Delivery details</h2><button class="close" aria-label="Close">×</button></div><div id="deliveryBody"></div></dialog>
+ <dialog id="workspaceOrder" aria-labelledby="workspaceOrderTitle"><div class="row"><h2 id="workspaceOrderTitle">Order together</h2><button class="close" aria-label="Close">×</button></div><div id="workspaceOrderBody"></div></dialog>
  <dialog id="help" aria-labelledby="helpTitle"><div class="row"><h2 id="helpTitle">Help & contact</h2><button class="close" aria-label="Close">×</button></div><div class="help-copy"><p><strong>Need help with an order?</strong></p><p>Open <b>Live tracking</b> to see the simulated delivery timeline, partner details and your saved instructions.</p><p><strong>How approval works</strong></p><p>Genie only places an order after you review the current bill and explicitly confirm. Orders above ₹2,000 need a second confirmation.</p><p class="muted">This demo has no real deliveries, payments or external messaging. Use the chat to change your simulated order.</p></div></dialog>
 <dialog id="group" aria-labelledby="groupTitle">
   <div class="row"><h2 id="groupTitle">Group order</h2><button class="close" aria-label="Close">×</button></div>

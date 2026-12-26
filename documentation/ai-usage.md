@@ -2,6 +2,8 @@
 
 For 4.2.0 the assistant added owner-scoped synthetic delivery partner details, a simulated live timeline, persisted customer instructions and in-app delivery messages, plus a responsive navigation drawer with order history, account, preferences, workspaces and help surfaces. It added browser and API regressions for the new journey.
 
+For 4.3.0 it added a key-free simulated delivery map and a workspace contribution ledger with owner-only combined-cart import and split estimates. The browser and integration suites cover the common order path.
+
 For GitHub publication, the assistant prepared the 4.1.1 source import, checked the file list against the tested package, selected screenshots from synthetic browser sessions and expanded the README. The Git history starts with this version; the earlier work below took place before the repository was initialized.
 
 For 4.1.1 the assistant implemented Firestore persistence, prepared a restricted service identity, deployed the approved Cloud Run demo, tested the public ordering and MCP endpoints, and verified saved state across revisions. It corrected the initial group-order button visibility during account loading.

@@ -1,9 +1,20 @@
 function renderWorkspace(){
- const w=state.workspace;
- $('spaceName').textContent=scope?w.name:'Workspaces';
- const board=$('board');board.hidden=!scope;board.replaceChildren();
- if(scope){
-  add(board,'h2','Shared picks');
+  const w=state.workspace;
+  $('spaceName').textContent=scope?w.name:'Workspaces';
+  const board=$('board');board.hidden=!scope;board.replaceChildren();
+  if(scope){
+   if(w.basket?.items?.length){
+    const order=add(board,'div','','workspace-order-card');
+    const top=add(order,'div','','row');add(top,'h2','Order together');
+    button(top,'Open split bill',showWorkspaceOrder,'text push');
+    add(order,'small',`${w.basket.items.length} shared picks · ${money(w.basket.total)} total`);
+    for(const item of w.basket.items){
+     const line=add(order,'div','','line');
+     add(line,'strong',`${item.quantity} × ${item.name}`);
+     add(line,'small',`${item.member_email} · ${money(item.subtotal)}`);
+    }
+   }
+   add(board,'h2','Shared picks');
   if(!w.shared.length)add(board,'small','Share a dish from your cart. Members see picks that fit their preferences.');
   for(const dish of w.shared){
    const line=add(board,'div','','line');
@@ -30,6 +41,38 @@ function renderWorkspace(){
   }
  }
 }
+function showWorkspaceOrder(){
+ const body=$('workspaceOrderBody');body.replaceChildren();
+ if(!scope){add(body,'p','Switch to a workspace to build a shared order.');$('workspaceOrder').showModal();return}
+ const basket=state.workspace.basket;
+ if(!basket?.items?.length){
+  add(body,'p','Share dishes from your workspace cart to start ordering together.');
+  add(body,'small','Everyone keeps a private cart; only shared picks enter the common basket.');
+  $('workspaceOrder').showModal();return;
+ }
+ add(body,'small',`${basket.items.length} shared picks · ${money(basket.total)} total`);
+ for(const item of basket.items){
+  const line=add(body,'div','','line');
+  add(line,'strong',`${item.quantity} × ${item.name}`);
+  add(line,'small',`${item.member_email} · ${money(item.subtotal)}`);
+ }
+ const split=add(body,'div','','workspace-split');add(split,'strong','Split estimate');
+ for(const member of basket.members.filter(item=>item.subtotal)){
+  const row=add(split,'div','','row');add(row,'span',member.email);add(row,'strong',money(member.subtotal),'push');
+ }
+ add(body,'small','The workspace owner places one reviewed order. This split is a transparent estimate; no payment is collected.');
+ if(state.workspace.owner){
+  const feedback=add(body,'p','','workspace-order-feedback');
+  const review=button(body,'Add shared items and review bill',async()=>{
+   review.disabled=true;feedback.textContent='Adding shared items…';
+   try{
+    const result=await api('workspaces/order',{});
+    state.cart=result.cart;state.revision=result.cart.revision;render();disableActions();$('workspaceOrder').close();await ask('Review cart');
+   }catch(error){feedback.textContent=error.message;review.disabled=false}
+  },'primary');
+ }
+ $('workspaceOrder').showModal();
+}
 async function shareDish(dish_id,remove=false){
  try{await api('workspaces/share',{dish_id,remove});await refreshState()}
  catch(error){$('cartMessage').textContent=error.message}
@@ -46,8 +89,9 @@ function showTeams(){
  }
  $('joinSpace').hidden=$('newSpace').hidden=!state.email;
  if(!state.email)button(manage,'Sign in to create or join',()=>{$('teams').close();$('account').click()},'primary');
- if(w.owner){
-  add(manage,'strong','Members');
+  if(w.owner){
+   if(w.basket?.items?.length)button(manage,'Review shared order',showWorkspaceOrder,'primary');
+   add(manage,'strong','Members');
   for(const member of w.members){
    const line=add(manage,'div','','row line');add(line,'span',member.email);
    if(member.owner)add(line,'small','Owner','push');
