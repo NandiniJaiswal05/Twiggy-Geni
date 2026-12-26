@@ -4,7 +4,7 @@
 
 The operator approved using the already-billed project after Google declined new project creation due to quota. The `twiggy-genie` service, named Firestore database, `twiggy` image repository, private build-source bucket and identities are dedicated to this demo. All five pre-existing services had the same ready revisions before and after deployment.
 
-Service revision `twiggy-genie-chat-delivery-440` takes 100% of traffic. Build `4c7081cb-f4fd-42b2-a46b-8bc27cea193a`, image digest `sha256:d607dc07bd73faab308a4b4767c4767de0e8fa1133cd813025380e49ac9ab2b7`. Cloud Run and Firestore region: `asia-south1` (Mumbai).
+Service revision `twiggy-genie-cachefix-440` takes 100% of traffic. Build `8f4f4663-82a0-4f6c-95c4-18117d8df3a7`, image digest `sha256:594cb10715d941e8d98687f72a520560aec44819aac68156f25ac2443e749cb5`. Cloud Run and Firestore region: `asia-south1` (Mumbai).
 
 ## Verify offline
 
