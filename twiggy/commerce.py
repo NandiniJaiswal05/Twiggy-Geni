@@ -95,6 +95,19 @@ class Preview(Cart):
     requires_double_confirmation: bool
 
 
+class DeliveryPartner(BaseModel):
+    id: str
+    name: str
+    phone: str
+    vehicle: str
+    rating: float
+
+
+class DeliveryMessage(BaseModel):
+    sent_at: float
+    text: str
+
+
 class Order(Cart):
     order_id: str | None = None
     order_ids: list[str] = Field(default_factory=list)
@@ -111,6 +124,30 @@ class Order(Cart):
     confirmation_id: str | None = None
     created: float | None = None
     expires_at: float | None = None
+    delivery_partner: DeliveryPartner | None = None
+    delivery_instructions: str = ""
+    delivery_messages: list[DeliveryMessage] = Field(default_factory=list)
+
+
+PARTNERS = (
+    ("Aarav Mehta", "bike", 4.8),
+    ("Priya Nair", "scooter", 4.9),
+    ("Kabir Singh", "bike", 4.7),
+    ("Ananya Rao", "scooter", 4.8),
+)
+
+
+def delivery_partner(order_id):
+    """Return deterministic synthetic partner details for a simulated delivery."""
+    index = int(order_id[-2:], 16) % len(PARTNERS)
+    name, vehicle, rating = PARTNERS[index]
+    return DeliveryPartner(
+        id="DP-" + order_id[-6:],
+        name=name,
+        phone="+91 ••••• " + order_id[-4:],
+        vehicle=vehicle,
+        rating=rating,
+    )
 
 
 def travel(r, p):
@@ -494,7 +531,14 @@ def place_order(confirmation_id: str) -> Order:
         ids = [secrets.token_hex(6).upper() for _ in groups]
         for oid, values in zip(ids, groups.values()):
             part = build_cart(values, Profile.model_validate_json(row["profile"]))
-            snapshot = dict(**part.model_dump(), checkout_id=ids[0], order_ids=ids)
+            snapshot = dict(
+                **part.model_dump(),
+                checkout_id=ids[0],
+                order_ids=ids,
+                delivery_partner=delivery_partner(oid).model_dump(),
+                delivery_instructions="",
+                delivery_messages=[],
+            )
             con.execute(
                 "INSERT INTO orders(id,uid,created,snapshot,destination) VALUES(?,?,?,?,?)",
                 (oid, user.get(), now, json.dumps(snapshot), row["profile"]),
@@ -547,6 +591,33 @@ def cancel_order(order_id: str) -> Order:
             raise ValueError("Too late to cancel this order.")
         con.execute(
             "UPDATE orders SET cancelled=1 WHERE uid=? AND id=?", (user.get(), order_id)
+        )
+        return lookup(con, order_id)
+
+
+def update_delivery(order_id: str, instructions: str = "", message: str = "") -> Order:
+    """Persist customer delivery instructions or an in-app message."""
+    instructions = instructions.strip()
+    message = message.strip()
+    if not instructions and not message:
+        raise ValueError("Add an instruction or message first.")
+    with db(True) as con:
+        row = con.execute(
+            "SELECT * FROM orders WHERE uid=? AND id=?", (user.get(), order_id)
+        ).fetchone()
+        order = as_order(row)
+        if order.status in ("CANCELLED", "DELIVERED"):
+            raise ValueError("This delivery is no longer active.")
+        snapshot = json.loads(row["snapshot"])
+        if instructions:
+            snapshot["delivery_instructions"] = instructions
+        if message:
+            snapshot.setdefault("delivery_messages", []).append(
+                {"sent_at": time.time(), "text": message}
+            )
+        con.execute(
+            "UPDATE orders SET snapshot=? WHERE uid=? AND id=?",
+            (json.dumps(snapshot), user.get(), order_id),
         )
         return lookup(con, order_id)
 

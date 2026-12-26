@@ -1030,6 +1030,49 @@ class Flows(RequestSafety, Dialogues, unittest.TestCase):
                     )
                     self.assertEqual(result.status_code, 400)
 
+    def test_delivery_partner_tracking_instructions_and_messages(self):
+        self.say(self.a, "add D0001")
+        order = self.say(self.a, "yes")["order"]
+        saved = next(
+            item
+            for item in self.state(self.a)["orders"]
+            if item["order_id"] == order["order_id"]
+        )
+        self.assertRegex(saved["delivery_partner"]["id"], r"^DP-[A-F0-9]{6}$")
+        self.assertIn("•••••", saved["delivery_partner"]["phone"])
+        self.assertEqual(saved["status"], "PLACED")
+        updated = (
+            self.client.post(
+                f"/api/orders/{order['order_id']}/delivery",
+                headers=self.a,
+                json={
+                    "instructions": "Please leave it with the reception desk.",
+                    "message": "I am near the lobby.",
+                },
+            )
+            .raise_for_status()
+            .json()
+        )
+        self.assertEqual(
+            updated["delivery_instructions"], "Please leave it with the reception desk."
+        )
+        self.assertEqual(
+            updated["delivery_messages"][0]["text"], "I am near the lobby."
+        )
+        self.assertEqual(
+            self.state(self.a)["orders"][0]["delivery_messages"][0]["text"],
+            "I am near the lobby.",
+        )
+        other = self.session()
+        self.assertEqual(
+            self.client.post(
+                f"/api/orders/{order['order_id']}/delivery",
+                headers=other,
+                json={"message": "private"},
+            ).status_code,
+            400,
+        )
+
     def test_parallel_shoppers(self):
         def purchase(n):
             h = self.session()

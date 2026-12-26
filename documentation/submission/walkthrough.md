@@ -19,6 +19,8 @@ Next steps are broader language understanding and better alternatives when a cit
 
 ## Version 4 demonstration
 
+From the navigation drawer, open **Live tracking** after checkout. Explain that the partner name, masked phone, vehicle and rating are synthetic details from the simulated order. Save “leave at reception” and send “I am in the lobby”; refresh the order to show both values remain attached to that owner's delivery. Use **Order history** to reopen the same card after the timeline advances.
+
 Set Pune, non-veg and ₹500. Ask for `chicken biryani for two`, then `anything cheaper?`. Inspect the real menus, count the servings and show that the cart stays empty until selection. Contrast the exact task score with the response breakdown in `evaluations/samples.py`. Explain why the proxy and per-account rate limits serve different purposes, and how the replay log prevents a second checkout after a dropped reply. Run `python -m tests.e2e.check_recovery` against your local simulation.
 
 ## Version 3 demonstration

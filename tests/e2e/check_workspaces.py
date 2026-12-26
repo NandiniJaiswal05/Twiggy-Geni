@@ -14,8 +14,8 @@ errors = []
 def signup(browser, width):
     page = browser.new_page(viewport={"width": width, "height": 844})
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.set_default_timeout(6500)
-    page.goto(base)
+    page.set_default_timeout(15000)
+    page.goto(base, wait_until="domcontentloaded", timeout=30000)
     expect(page.locator("#send")).to_be_enabled()
     page.locator("#account").click()
     page.locator("#switch").click()

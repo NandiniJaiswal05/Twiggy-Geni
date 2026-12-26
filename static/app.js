@@ -10,7 +10,8 @@ const icons = {
  shield:'M12 2 3 6q0 12 9 16 9-4 9-16zM8 12l3 3 5-6',
  spark:'M10 3Q9 12 2 12q7 1 8 9 1-8 8-9-7 0-8-9m9-1v6m-3-3h6',
  leaf:'M3 21 15 9M6 18C-2 3 16 7 21 2c1 16-6 20-15 16Z',
- wallet:'M20 9V6H5a2 2 0 1 1 0-4h13v4M3 4v15q0 2 2 2h15V9M21 11h-6v5h6z'
+  wallet:'M20 9V6H5a2 2 0 1 1 0-4h13v4M3 4v15q0 2 2 2h15V9M21 11h-6v5h6z',
+  menu:'M4 7h16M4 12h16M4 17h16',people:'M16 21v-2a4 4 0 0 0-8 0m4-8a4 4 0 1 0 0-8 4 4 0 0 0 0 8m5 2a3 3 0 0 1 4 3m-1-8a3 3 0 0 1 0-6',help:'M9.5 9a2.8 2.8 0 1 1 4.7 2c-1.1.8-2.2 1.2-2.2 3m0 4h.01M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20'
 };
 function icon(node,name){
  node.innerHTML=`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${icons[name]}"/></svg>`;
@@ -79,6 +80,50 @@ async function stream(path,data,onEvent){
  }
 }
 const money=n=>'₹'+n.toLocaleString('en-IN');
+const trackingSteps=['PLACED','ACCEPTED','PREPARING','OUT_FOR_DELIVERY','DELIVERED'];
+function closeSidebar(){ $('sidebar').hidden=true; }
+function openNavigation(){ $('sidebar').hidden=false; }
+function statusLabel(status){return status.replaceAll('_',' ').toLowerCase().replace(/^./,c=>c.toUpperCase())}
+const statusRank={PLACED:0,ACCEPTED:1,PREPARING:2,OUT_FOR_DELIVERY:3,DELIVERED:4,CANCELLED:5};
+function mergeOrders(incoming){
+ return incoming.map(next=>{
+  const current=state.orders.find(order=>order.order_id===next.order_id);
+  // SSE snapshots can cross a write in flight. Never let an older status
+  // resurrect a cancelled order or move a delivery backwards.
+  return current && statusRank[current.status]>statusRank[next.status]?current:next;
+ });
+}
+function showDelivery(order){
+ const body=$('deliveryBody');body.replaceChildren();
+ add(body,'small','#'+order.order_id+' · '+statusLabel(order.status));
+ const timeline=add(body,'div','','delivery-timeline');
+ const current=trackingSteps.indexOf(order.status);
+ for(const [index,step] of trackingSteps.entries()){
+  const row=add(timeline,'div','',index<=current?'complete':'');
+  add(row,'span',index<current?'✓':index===current?'●':'○','delivery-dot');
+  add(row,'span',statusLabel(step));
+ }
+ if(order.delivery_partner){
+  const partner=add(body,'div','','delivery-partner');
+  add(partner,'strong','Your delivery partner');
+  add(partner,'p',`${order.delivery_partner.name} · ${order.delivery_partner.vehicle} · ★ ${order.delivery_partner.rating}`);
+  add(partner,'small',`${order.delivery_partner.phone} · ID ${order.delivery_partner.id}`);
+ }
+ if(order.delivery_instructions)add(body,'p',`Instructions: ${order.delivery_instructions}`,'delivery-note');
+ if(order.delivery_messages?.length){
+  const messages=add(body,'div','','delivery-messages');add(messages,'strong','Your messages');
+  for(const entry of order.delivery_messages)add(messages,'small',entry.text);
+ }
+ if(!['CANCELLED','DELIVERED'].includes(order.status)){
+  const form=add(body,'form','','delivery-form');
+  const instructions=add(form,'label','Delivery instructions');const instructionInput=add(instructions,'textarea');instructionInput.rows=2;instructionInput.maxLength=280;instructionInput.placeholder='e.g. Leave it with reception';instructionInput.value=order.delivery_instructions;
+  const message=add(form,'label','Message the delivery partner');const messageInput=add(message,'input');messageInput.maxLength=280;messageInput.placeholder='e.g. I am at the lobby';
+  const feedback=add(form,'p','','delivery-feedback');
+  const submit=add(form,'button','Save instructions and send message','primary');submit.type='submit';
+  form.onsubmit=async event=>{event.preventDefault();submit.disabled=true;feedback.textContent='Saving…';try{const updated=await api('orders/'+order.order_id+'/delivery',{instructions:instructionInput.value,message:messageInput.value});state.orders=state.orders.map(item=>item.order_id===updated.order_id?updated:item);render();showDelivery(updated)}catch(error){feedback.textContent=error.message;submit.disabled=false}};
+ }
+ $('delivery').showModal();
+}
 function render(){
  const p=state.profile;
   renderWorkspace();
@@ -366,9 +411,11 @@ function historyList(){
   add(line,'strong',order.items[0].restaurant+' · '+money(order.total));
   add(line,'small','#'+order.order_id+' · '+new Date(order.created*1000).toLocaleString('en-IN'));
   add(line,'small',order.items.map(i=>`${i.quantity} × ${i.name}`).join(', '));
-  add(line,'div',order.status.replaceAll('_',' '));
-  const row=add(line,'div','','row');
-  button(row,'Track',()=>{$('past').close();ask('Track '+order.order_id)});
+   add(line,'div',statusLabel(order.status));
+   if(order.delivery_partner)add(line,'small',`Partner: ${order.delivery_partner.name} · ${order.delivery_partner.vehicle} · ★ ${order.delivery_partner.rating}`);
+   if(order.delivery_instructions)add(line,'small',`Instructions: ${order.delivery_instructions}`);
+   const row=add(line,'div','','row');
+   button(row,'Track',()=>{$('past').close();showDelivery(order)});
   button(row,'Reorder',()=>{$('past').close();ask('Reorder '+order.order_id)});
   if(['PLACED','ACCEPTED','PREPARING'].includes(order.status)){
    const cancel=button(row,'Cancel order',()=>{
@@ -395,7 +442,7 @@ async function watch(){
      if($('conversation').hidden)notice(message);
     }
    }
-   Object.assign(state,data);render();if($('past').open)historyList();
+    data.orders=mergeOrders(data.orders);Object.assign(state,data);render();if($('past').open)historyList();
    if($('notice').textContent.startsWith('Reconnecting'))notice('');
   });
  }catch(error){notice('Reconnecting to order updates…')}
@@ -418,3 +465,18 @@ async function refreshState(){
  try{state=await api('state');render()}catch(error){notice(error.message)}
 }
 window.addEventListener('DOMContentLoaded',init);
+// The drawer is a navigation surface, not a second source of account state.
+$('menu').onclick=openNavigation;$('sidebarClose').onclick=closeSidebar;
+document.querySelectorAll('[data-nav]').forEach(item=>item.onclick=()=>{
+ const action=item.dataset.nav;closeSidebar();
+ if(action==='home')showChat(false);
+ if(action==='tracking'){
+  const live=state?.orders?.find(order=>!['CANCELLED','DELIVERED'].includes(order.status));
+  if(live)showDelivery(live);else $('orders').click();
+ }
+ if(action==='orders')$('orders').click();
+ if(action==='account'){mode(false);$('auth').showModal()}
+ if(action==='preferences'){$('[data-open="prefs"]').click()}
+ if(action==='workspaces')$('spaces').click();
+ if(action==='help')$('help').showModal();
+});

@@ -2,7 +2,9 @@
 
 ## Existing checks
 
-Cloud Run 4.1.1: HTTPS guest access, all eight MCP operations, checkout, SSE status, workspace isolation and shared baskets passed. The first workspace run exposed a button visible before personal account initialization; the same test passed on `twiggy-genie-web-411` after the UI fix. See [the hosting record](operations/cloud-run.md) and [storage verification](decisions/001-storage.md).
+Cloud Run 4.2.0 passed HTTPS guest access, all eight MCP operations, checkout, SSE status, workspace isolation, shared baskets, delivery details and the navigation drawer. See [the hosting record](operations/cloud-run.md) and [storage verification](decisions/001-storage.md).
+
+The delivery browser check covers the navigation drawer at desktop and mobile widths, help content, live timeline, synthetic partner details, persisted instructions and in-app messages.
 
 `python -m scripts.verify --full` uses a temporary server and database and restarts the server to check persisted sessions, orders, carts and spent approvals. The `release_cases.py` mixins run via `tests.integration.test_flows.Flows` to share one MCP server lifespan. `check_recovery.py` drops actual edit and approval responses and simulates denied speech permission.
 

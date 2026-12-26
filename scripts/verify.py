@@ -117,6 +117,7 @@ def verify(full):
                         str(reports / (suite + ".json")),
                     )
                 checks = ["mcp", "lifecycle", "ui", "workspaces", "recovery"]
+                checks.append("delivery")
                 for name in checks:
                     run("tests.e2e.check_" + name, base)
             session = (

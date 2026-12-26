@@ -127,6 +127,11 @@ class Credentials(BaseModel):
     profile: store.Profile = Field(default_factory=store.Profile)
 
 
+class DeliveryUpdate(BaseModel):
+    instructions: str = Field(default="", max_length=280)
+    message: str = Field(default="", max_length=280)
+
+
 @app.post("/api/eval/token")
 def evaluate(profile: store.Profile):
     return {"token": store.create(profile)}
@@ -187,6 +192,16 @@ def edit(p: store.Profile):
         )
         con.execute("DELETE FROM conversations WHERE seat=?", (store.user.get(),))
     return state()
+
+
+@app.post("/api/orders/{order_id}/delivery")
+def update_delivery(order_id: str, data: DeliveryUpdate):
+    try:
+        return c.update_delivery(
+            order_id, instructions=data.instructions, message=data.message
+        )
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
 
 
 @app.post("/api/tools/{tool}")

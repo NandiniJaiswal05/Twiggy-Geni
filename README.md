@@ -2,7 +2,7 @@
 
 **[Try the live app](https://twiggy-genie-694372807258.asia-south1.run.app)** · [MCP guide](documentation/api.md) · [Architecture](documentation/architecture.md) · [Evaluation results](metrics/README.md) · [Health](https://twiggy-genie-694372807258.asia-south1.run.app/health)
 
-**India AI Open · Round 2 · AI Engineer (Build) · v4.1.1**
+**India AI Open · Round 2 · AI Engineer (Build) · v4.2.0**
 
 Twiggy Genie turns a craving into a meal you can review before you order. Ask in English or Hinglish, compare dishes, change the budget, or collect a group basket. The web chat and remote Model Context Protocol (MCP) server share eight tools and the same checkout rules.
 
@@ -36,6 +36,8 @@ In Bengaluru, try `One dosa and a gulab jamun under ₹500`. The example below s
 </details>
 
 **Group orders:** create a registered account with a fictional email and a disposable password. Share a one-hour group link with another signed-in user. Each person chooses what to contribute. Only the host can import the reviewed basket and approve checkout. Workspaces keep each member's profile, cart and order history private. [More examples](documentation/product/guide.md)
+
+**After checkout:** open **Live tracking** from the navigation drawer or **My orders → Track**. The simulated timeline advances from placed to delivered. The delivery card shows a synthetic partner name, masked phone, vehicle and rating. You can save a delivery instruction and send an in-app message; these stay with your order and are visible only to your account.
 
 ## How it works
 
@@ -120,9 +122,9 @@ Run with the virtual environment's Python and installed Chrome. The full command
 
 | Evidence | Result |
 |---|---|
-| [Hosted sample evaluation](metrics/cloud-4.1.1.json) | **35/40** tasks (87.5%); **0** detected constraint violations |
-| Hosted response time | 137 ms mean, 182.55 ms p95, 3.73 tool calls per turn |
-| [Local checks](metrics/local-4.1.1.json) | 77 tests passed; 105/105 multi-turn journeys across 238 turns |
+| [Hosted sample evaluation](metrics/cloud-4.2.0.json) | **35/40** tasks (87.5%); **0** detected constraint violations |
+| Hosted response time | 166 ms mean, 258.67 ms p95, 3.73 tool calls per turn |
+| [Local checks](metrics/local-4.2.0.json) | 78 tests passed; 105/105 multi-turn journeys across 238 turns |
 | Hosted browser and MCP | Checkout, streaming status, group ordering, workspace isolation and all eight tools passed |
 | Model API spend | $0, excluding cloud infrastructure |
 
