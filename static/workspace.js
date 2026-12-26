@@ -34,10 +34,11 @@ function renderWorkspace(){
    add(line,'strong',order.items[0].restaurant+' · '+money(order.total));
     add(line,'small','#'+order.order_id+' · '+statusLabel(order.status));
     if(order.delivery_partner)add(line,'small',`${order.delivery_partner.name} · ${order.delivery_partner.vehicle}`);
-    const bar=add(line,'progress');bar.max=5;
-   bar.value=['PLACED','ACCEPTED','PREPARING','OUT_FOR_DELIVERY'].indexOf(order.status)+1;
-   bar.ariaLabel=order.status;
-    button(line,'Open live tracking',()=>showDelivery(order),'text');
+     const bar=add(line,'progress');bar.max=5;
+    bar.value=['PLACED','ACCEPTED','PREPARING','OUT_FOR_DELIVERY'].indexOf(order.status)+1;
+    bar.ariaLabel=order.status;
+    const actions=add(line,'div','','row delivery-actions');
+    button(actions,'Open live map',()=>showDelivery(order),'primary');
   }
  }
 }

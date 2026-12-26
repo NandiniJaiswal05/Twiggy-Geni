@@ -85,6 +85,17 @@ function closeSidebar(){ $('sidebar').hidden=true; }
 function openNavigation(){ $('sidebar').hidden=false; }
 function statusLabel(status){return status.replaceAll('_',' ').toLowerCase().replace(/^./,c=>c.toUpperCase())}
 const statusRank={PLACED:0,ACCEPTED:1,PREPARING:2,OUT_FOR_DELIVERY:3,DELIVERED:4,CANCELLED:5};
+const simulatedPartners=[
+ {name:'Aarav Mehta',phone:'+91 ••••• 4821',vehicle:'bike',rating:4.8,id:'DP-DEMO01'},
+ {name:'Priya Nair',phone:'+91 ••••• 7314',vehicle:'scooter',rating:4.9,id:'DP-DEMO02'},
+ {name:'Kabir Singh',phone:'+91 ••••• 926A',vehicle:'bike',rating:4.7,id:'DP-DEMO03'},
+ {name:'Ananya Rao',phone:'+91 ••••• 1188',vehicle:'scooter',rating:4.8,id:'DP-DEMO04'}
+];
+function partnerFor(order){
+ if(order.delivery_partner)return order.delivery_partner;
+ const index=parseInt((order.order_id||'0').slice(-2),16)%simulatedPartners.length;
+ return simulatedPartners[index];
+}
 function mergeOrders(incoming){
  return incoming.map(next=>{
   const current=state.orders.find(order=>order.order_id===next.order_id);
@@ -93,11 +104,9 @@ function mergeOrders(incoming){
   return current && statusRank[current.status]>statusRank[next.status]?current:next;
  });
 }
-function showDelivery(order){
- const body=$('deliveryBody');body.replaceChildren();
- add(body,'small','#'+order.order_id+' · '+statusLabel(order.status));
+function appendDeliveryMap(parent,order){
  const progress=Math.max(0,trackingSteps.indexOf(order.status))/(trackingSteps.length-1);
- const map=add(body,'div','','delivery-map');
+ const map=add(parent,'div','','delivery-map');
  map.setAttribute('role','img');
  map.setAttribute('aria-label','Simulated live map from the restaurant to your delivery address');
  map.innerHTML='<svg viewBox="0 0 320 150" aria-hidden="true"><path class="map-road" d="M-10 118 C48 100 56 34 121 54 S190 133 250 83 300 30 330 41"></path><path class="map-route" d="M15 110 C62 96 65 43 121 54 S190 122 246 82 293 39 315 42"></path><path class="map-road faint" d="M36 0 82 150M202 0 155 150M273 0 208 150"></path></svg>';
@@ -106,9 +115,30 @@ function showDelivery(order){
  marker.style.top=`${Math.round(70 - progress*35)}%`;
  add(map,'span','Restaurant','map-label map-restaurant');
  add(map,'span','You','map-label map-destination');
- const mapMeta=add(body,'div','','delivery-map-meta');
+ const mapMeta=add(parent,'div','','delivery-map-meta');
  add(mapMeta,'strong',order.status==='DELIVERED'?'Delivered':order.status==='OUT_FOR_DELIVERY'?'Arriving now':'Live simulated map');
  add(mapMeta,'small',`${order.items?.[0]?.restaurant||'Restaurant'} → ${state.profile.address}, ${state.profile.city}`);
+ return map;
+}
+function appendChatDelivery(answer,order){
+ const card=add(answer,'div','','chat-delivery-card');
+ const head=add(card,'div','','row');
+ add(head,'strong','Delivery update');
+ add(head,'span','#'+order.order_id,'tag order-number push');
+ appendDeliveryMap(card,order);
+ const partner=add(card,'div','','chat-delivery-partner');
+ add(partner,'strong','Your delivery partner');
+ const deliveryPartner=partnerFor(order);
+ add(partner,'p',`${deliveryPartner.name} · ${deliveryPartner.vehicle} · ★ ${deliveryPartner.rating}`);
+ add(partner,'small',`${deliveryPartner.phone} · ID ${deliveryPartner.id}`);
+ const row=add(card,'div','','row');
+ button(row,'Open live map',()=>showDelivery(order),'primary');
+ button(row,'Message partner',()=>showDelivery(order),'text');
+}
+function showDelivery(order){
+ const body=$('deliveryBody');body.replaceChildren();
+ add(body,'small','#'+order.order_id+' · '+statusLabel(order.status));
+ appendDeliveryMap(body,order);
  const timeline=add(body,'div','','delivery-timeline');
  const current=trackingSteps.indexOf(order.status);
  for(const [index,step] of trackingSteps.entries()){
@@ -116,11 +146,12 @@ function showDelivery(order){
   add(row,'span',index<current?'✓':index===current?'●':'○','delivery-dot');
   add(row,'span',statusLabel(step));
  }
- if(order.delivery_partner){
+ {
+  const deliveryPartner=partnerFor(order);
   const partner=add(body,'div','','delivery-partner');
   add(partner,'strong','Your delivery partner');
-  add(partner,'p',`${order.delivery_partner.name} · ${order.delivery_partner.vehicle} · ★ ${order.delivery_partner.rating}`);
-  add(partner,'small',`${order.delivery_partner.phone} · ID ${order.delivery_partner.id}`);
+  add(partner,'p',`${deliveryPartner.name} · ${deliveryPartner.vehicle} · ★ ${deliveryPartner.rating}`);
+  add(partner,'small',`${deliveryPartner.phone} · ID ${deliveryPartner.id}`);
  }
  if(order.delivery_instructions)add(body,'p',`Instructions: ${order.delivery_instructions}`,'delivery-note');
  if(order.delivery_messages?.length){
@@ -216,6 +247,7 @@ function disableActions(){
 }
 let reviewTimer;
 function actions(answer,result){
+ const body=answer.querySelector('p');
  $('input').placeholder=result.choices?'Try “Is the second one spicy?” or “Add the first one”':result.kind==='preview'?'Ask about your cart or confirm below…':'Tell Genie what you’d like…';
  const fixes=Object.entries(result.corrections||{});
  if(fixes.length)add(answer,'small','I read '+fixes.map(([a,b])=>`“${a}” as “${b}”`).join(', ')+'.','correction');
@@ -235,9 +267,26 @@ function actions(answer,result){
   button(answer,'Add selection · '+money(total),()=>ask('Add selection'),'primary');
  }
  if(result.orders){
-  for(const order of result.orders)add(answer,'small',`#${order.order_id} · ${order.items[0].restaurant} · ${order.status.replaceAll('_',' ')}`);
-  button(answer,'Manage orders',()=>$('orders').click());
- }
+   for(const order of result.orders){
+    const line=add(answer,'small','','order-list-item');
+    add(line,'strong','#'+order.order_id,'order-number');
+    add(line,'span',` · ${order.items[0].restaurant} · ${statusLabel(order.status)}`);
+   }
+   button(answer,'Manage orders',()=>$('orders').click());
+  }
+ if(result.order){
+   body.replaceChildren();
+   const message=result.text||`Order #${result.order.order_id}: ${statusLabel(result.order.status).toLowerCase()}.`;
+   const marker='#'+result.order.order_id;
+   const start=message.indexOf(marker);
+   if(start<0)add(body,'span',message);
+   else{
+    add(body,'span',message.slice(0,start));
+    add(body,'strong',marker,'order-number');
+    add(body,'span',message.slice(start+marker.length));
+   }
+   appendChatDelivery(answer,result.order);
+  }
  if(result.kind==='preview'){
   const bill=result.preview;
   add(answer,'small',`Deliver to ${state.profile.address}, ${state.profile.city}`);
