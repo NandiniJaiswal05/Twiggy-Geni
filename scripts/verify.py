@@ -116,7 +116,7 @@ def verify(full):
                         "--json",
                         str(reports / (suite + ".json")),
                     )
-                checks = ["mcp", "lifecycle", "ui", "workspaces", "recovery"]
+                checks = ["mcp", "lifecycle", "ui", "workspaces", "recovery", "sound"]
                 checks.append("delivery")
                 for name in checks:
                     run("tests.e2e.check_" + name, base)

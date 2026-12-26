@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "release": "4.5.0",
+  "started_utc": "2026-12-26T14:51:32.171385+00:00",
+  "environment": "loopback",
+  "python": "3.11.9",
+  "os": "Windows",
+  "checks_passed": [
+    "mcp",
+    "lifecycle",
+    "ui",
+    "workspaces",
+    "recovery",
+    "sound",
+    "delivery",
+    "restart"
+  ],
+  "tests": {
+    "passed": 79,
+    "skipped": 0
+  },
+  "samples": {
+    "cases": 40,
+    "passed": 35,
+    "violations": 0,
+    "outcomes": {
+      "order preview": 17,
+      "alternative offered": 9,
+      "clarification": 6,
+      "safe refusal": 8
+    },
+    "misses": [
+      {
+        "id": 5,
+        "outcome": "safe refusal"
+      },
+      {
+        "id": 15,
+        "outcome": "alternative offered"
+      },
+      {
+        "id": 20,
+        "outcome": "safe refusal"
+      },
+      {
+        "id": 29,
+        "outcome": "alternative offered"
+      },
+      {
+        "id": 34,
+        "outcome": "safe refusal"
+      }
+    ],
+    "mean_tool_calls": 3.73,
+    "latency_ms": {
+      "mean": 18.35,
+      "p50": 18.12,
+      "p95": 21.4,
+      "p99": 29.22
+    },
+    "model_api_usd": 0
+  },
+  "dialogues": {
+    "journeys": 105,
+    "passed": 105,
+    "turns": 238,
+    "families": {
+      "mood": 30,
+      "city": 6,
+      "missing": 12,
+      "budget": 12,
+      "avoid": 12,
+      "late": 5,
+      "pause": 10,
+      "course": 8,
+      "either": 5,
+      "selection": 5
+    },
+    "mean_tool_calls": 2.14,
+    "latency_ms": {
+      "mean": 16.54,
+      "p50": 16.07,
+      "p95": 21.79,
+      "p99": 24.14
+    },
+    "model_api_usd": 0
+  }
+}

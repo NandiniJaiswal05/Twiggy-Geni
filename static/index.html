@@ -23,6 +23,7 @@
    <button data-nav="preferences"><i data-icon="tune"></i>Delivery preferences</button>
    <button data-nav="workspaces"><i data-icon="people"></i>Workspaces</button>
    <button data-nav="order-together"><i data-icon="wallet"></i>Order together & split bill</button>
+   <button data-nav="sound"><i data-icon="spark"></i>Sound & mood</button>
    <button data-nav="help"><i data-icon="help"></i>Help & contact</button>
   </nav>
   <small class="sidebar-note">Demo orders only. No charges or deliveries.</small>
@@ -85,6 +86,7 @@
  <dialog id="past" aria-labelledby="ot"><div class="row"><h2 id="ot">My orders</h2><button class="close" aria-label="Close">×</button></div><button id="favourites" class="text">Show my favourites</button><div id="history"></div></dialog>
  <dialog id="delivery" aria-labelledby="deliveryTitle"><div class="row"><h2 id="deliveryTitle">Delivery details</h2><button class="close" aria-label="Close">×</button></div><div id="deliveryBody"></div></dialog>
  <dialog id="workspaceOrder" aria-labelledby="workspaceOrderTitle"><div class="row"><h2 id="workspaceOrderTitle">Order together</h2><button class="close" aria-label="Close">×</button></div><div id="workspaceOrderBody"></div></dialog>
+ <dialog id="sound" aria-labelledby="soundTitle"><div class="row"><h2 id="soundTitle">Genie Soundscape</h2><button class="close" aria-label="Close">×</button></div><p class="sound-copy">Original, subtle loops for the mood you want. Nothing starts until you press play.</p><div id="soundModes" class="sound-modes"><button type="button" data-sound-mode="calm" aria-pressed="true"><strong>Calm</strong><small>Soft bells for a slower browse</small></button><button type="button" data-sound-mode="energetic" aria-pressed="false"><strong>Energetic</strong><small>Light rhythm for quick picks</small></button><button type="button" data-sound-mode="focus" aria-pressed="false"><strong>Focus</strong><small>Minimal tones for planning</small></button></div><div class="row sound-controls"><button id="soundPlay" type="button" class="primary">Play calm</button><span id="soundStatus" role="status">Sound is off</span></div><label>Volume<input id="soundVolume" type="range" min="0" max="0.12" step="0.01" value="0.05"></label><small>Sound is local to this browser and never sent to the server.</small></dialog>
  <dialog id="help" aria-labelledby="helpTitle"><div class="row"><h2 id="helpTitle">Help & contact</h2><button class="close" aria-label="Close">×</button></div><div class="help-copy"><p><strong>Need help with an order?</strong></p><p>Open <b>Live tracking</b> to see the simulated delivery timeline, partner details and your saved instructions.</p><p><strong>How approval works</strong></p><p>Genie only places an order after you review the current bill and explicitly confirm. Orders above ₹2,000 need a second confirmation.</p><p class="muted">This demo has no real deliveries, payments or external messaging. Use the chat to change your simulated order.</p></div></dialog>
 <dialog id="group" aria-labelledby="groupTitle">
   <div class="row"><h2 id="groupTitle">Group order</h2><button class="close" aria-label="Close">×</button></div>

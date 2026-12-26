@@ -29,6 +29,54 @@ function button(parent,label,fn,cls='outline'){
  b.type='button'; b.onclick=fn;
  return b;
 }
+const soundModes={
+ calm:{label:'Calm',tempo:66,wave:'sine',notes:[261.63,329.63,392,523.25,392,329.63,293.66,329.63]},
+ energetic:{label:'Energetic',tempo:108,wave:'triangle',notes:[261.63,329.63,392,523.25,392,329.63,293.66,392]},
+ focus:{label:'Focus',tempo:80,wave:'sine',notes:[261.63,293.66,329.63,392,440,392,329.63,293.66]}
+};
+const soundState={mode:localStorage.getItem('twiggy-sound-mode')||'calm',volume:Number(localStorage.getItem('twiggy-sound-volume')||0.05),context:null,master:null,timer:null,step:0,playing:false};
+function soundStatus(text){$('soundStatus').textContent=text}
+function updateSoundUI(){
+ const mode=soundModes[soundState.mode];
+ document.querySelectorAll('[data-sound-mode]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.soundMode===soundState.mode)));
+ $('soundVolume').value=soundState.volume;
+ $('soundPlay').textContent=soundState.playing?'Pause sound':'Play '+mode.label.toLowerCase();
+ if(!soundState.playing)soundStatus('Sound is off');
+}
+function playTone(frequency,duration,when,wave,gainValue){
+ const oscillator=soundState.context.createOscillator();
+ const gain=soundState.context.createGain();
+ oscillator.type=wave;oscillator.frequency.value=frequency;
+ gain.gain.setValueAtTime(0,when);gain.gain.linearRampToValueAtTime(gainValue,when+0.025);gain.gain.exponentialRampToValueAtTime(0.001,when+duration);
+ oscillator.connect(gain);gain.connect(soundState.master);oscillator.start(when);oscillator.stop(when+duration+0.04);
+}
+function scheduleSound(){
+ if(!soundState.playing)return;
+ const mode=soundModes[soundState.mode],beat=60/mode.tempo,note=mode.notes[soundState.step%mode.notes.length];
+ const now=soundState.context.currentTime;
+ playTone(note,beat*.72,now,mode.wave,.18);
+ if(soundState.step%4===0)playTone(note/2,beat*1.6,now,'sine',.045);
+ soundState.step+=1;soundState.timer=setTimeout(scheduleSound,beat*1000);
+}
+async function toggleSound(){
+ if(soundState.playing){
+  soundState.playing=false;clearTimeout(soundState.timer);if(soundState.context)soundState.context.suspend();updateSoundUI();return;
+ }
+ const AudioContext=window.AudioContext||window.webkitAudioContext;
+ if(!AudioContext){soundStatus('Audio is not supported in this browser');return}
+ if(!soundState.context){soundState.context=new AudioContext();soundState.master=soundState.context.createGain();soundState.master.gain.value=soundState.volume;soundState.master.connect(soundState.context.destination)}
+ await soundState.context.resume();soundState.step=0;soundState.playing=true;soundStatus('Playing '+soundModes[soundState.mode].label.toLowerCase()+' soundscape');updateSoundUI();scheduleSound();
+}
+function chooseSoundMode(mode){
+ soundState.mode=mode;localStorage.setItem('twiggy-sound-mode',mode);
+ if(soundState.playing){clearTimeout(soundState.timer);soundState.step=0;scheduleSound()}
+ updateSoundUI();
+ if(soundState.playing)soundStatus('Playing '+soundModes[mode].label.toLowerCase()+' soundscape');
+}
+function setSoundVolume(value){
+ soundState.volume=Number(value);localStorage.setItem('twiggy-sound-volume',String(soundState.volume));
+ if(soundState.master)soundState.master.gain.value=soundState.volume;
+}
 let token=sessionStorage.getItem('twiggy')??localStorage.getItem('twiggy'), state, busy=false, signup=false;
 const scope=sessionStorage.getItem('workspace')||'';
 const thread=crypto.randomUUID();
@@ -543,5 +591,8 @@ document.querySelectorAll('[data-nav]').forEach(item=>item.onclick=()=>{
  if(action==='order-together'){
   if(scope)showWorkspaceOrder();else $('spaces').click();
  }
+ if(action==='sound'){updateSoundUI();$('sound').showModal()}
  if(action==='help')$('help').showModal();
 });
+document.querySelectorAll('[data-sound-mode]').forEach(button=>button.onclick=()=>chooseSoundMode(button.dataset.soundMode));
+$('soundPlay').onclick=toggleSound;$('soundVolume').oninput=e=>setSoundVolume(e.target.value);updateSoundUI();

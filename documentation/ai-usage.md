@@ -6,6 +6,8 @@ For 4.3.0 it added a key-free simulated delivery map and a workspace contributio
 
 For 4.4.0 it made tracking a chat-native interaction: tracked orders show a bold order number, inline map, simulated status and dummy partner card with map/message actions. The delivery browser regression now exercises that path.
 
+For 4.5.0 it composed three original browser-local Web Audio loops—Calm, Energetic and Focus—with explicit play/pause, volume and mode controls. No external music files or autoplay are used.
+
 For GitHub publication, the assistant prepared the 4.1.1 source import, checked the file list against the tested package, selected screenshots from synthetic browser sessions and expanded the README. The Git history starts with this version; the earlier work below took place before the repository was initialized.
 
 For 4.1.1 the assistant implemented Firestore persistence, prepared a restricted service identity, deployed the approved Cloud Run demo, tested the public ordering and MCP endpoints, and verified saved state across revisions. It corrected the initial group-order button visibility during account loading.
