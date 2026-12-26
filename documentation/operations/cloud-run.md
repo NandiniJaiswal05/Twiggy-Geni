@@ -4,7 +4,7 @@
 
 The operator approved using the already-billed project after Google declined new project creation due to quota. The `twiggy-genie` service, named Firestore database, `twiggy` image repository, private build-source bucket and identities are dedicated to this demo. All five pre-existing services had the same ready revisions before and after deployment.
 
-Service revision `twiggy-genie-soundscape-450` takes 100% of traffic. Build `6fad7473-3f6a-455d-b2ea-70c9c64e2ca0`, image digest `sha256:0f3a20e8691b82b97ea45e82690ef9f599eb486a024b69974267aacb48722ae1`. Cloud Run and Firestore region: `asia-south1` (Mumbai).
+Service revision `twiggy-genie-soundscape-450c` takes 100% of traffic. Build `c396b9de-d4f7-4195-af64-b893fe82ad77`, image digest `sha256:0e0a23c317dad604fecad97598c7a44dfa0c639aa0acfb58784b57de0300f45d`. Cloud Run and Firestore region: `asia-south1` (Mumbai).
 
 ## Verify offline
 

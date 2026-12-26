@@ -41,7 +41,7 @@ In Bengaluru, try `One dosa and a gulab jamun under ₹500`. The example below s
 
 You can also type **track** directly in the chat. Genie responds with the order number in bold, a simulated route map, status and a dummy delivery partner card with actions to open the full map or message the partner.
 
-**Sound & mood:** open the navigation drawer and choose an original **Calm**, **Energetic** or **Focus** loop. Playback is off until you press **Play**, and the volume and pause controls stay in your browser.
+**Sound & mood:** open the navigation drawer and choose an original **Calm**, **Energetic** or **Focus** loop. Playback is off until you press **Play**. It plays only on this device, and your sound preference is saved in this browser.
 
 **Order together:** in a workspace, use **Order together & split bill** after members share dishes. Everyone keeps a private cart, the workspace shows the shared basket and each member’s contribution, and the owner can import one combined basket into the normal review-and-confirm flow. The split is an estimate for this no-payment simulation.
 
@@ -131,7 +131,7 @@ Run with the virtual environment's Python and installed Chrome. The full command
 | [Hosted sample evaluation](metrics/cloud-4.5.0.json) | **35/40** tasks (87.5%); **0** detected constraint violations |
 | Hosted response time | 154 ms mean, 173 ms p95, 3.73 tool calls per turn |
 | [Local checks](metrics/local-4.5.0.json) | 79 tests passed; 105/105 multi-turn journeys across 238 turns |
-| Hosted browser and MCP | Checkout, streaming status, group ordering, workspace isolation and all eight tools passed |
+| Hosted browser and MCP | Checkout, streaming status, group ordering, workspace isolation, sound controls and all eight tools passed |
 | Model API spend | $0, excluding cloud infrastructure |
 
 **What missed?** Three requests received safe refusals and two received alternatives. The Pune office request combined an unavailable dish and an insufficient budget. Two cities lacked eligible chicken biryani and two lacked open dessert kitchens. The evaluator counts these as misses rather than rewarding a substitute as an exact match. [Case IDs and methodology](metrics/README.md) · [Test map](documentation/tests.md)
